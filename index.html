@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AESTHETICA - Identity Generator</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Noto+Serif+JP:wght@300;600&display=swap');
+        body { font-family: 'Playfair Display', 'Noto Serif JP', serif; background-color: #0D0D0D; color: #e5e7eb; }
+        .animate-pulse-gold { animation: pulse 3s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // アイコンをReactコンポーネントとして模倣する関数
+        const Icon = ({ name, className }) => {
+            const [svg, setSvg] = React.useState('');
+            React.useEffect(() => {
+                // lucideが読み込まれるのを待ってからアイコンを取得
+                if (window.lucide) {
+                    const iconSvg = window.lucide.icons[name];
+                    if (iconSvg) {
+                        // シンプルに要素を生成
+                        setSvg(window.lucide.createIcons);
+                    }
+                }
+            }, [name]);
+            
+            // CDN経由ではReact版Lucideが扱いにくいため、
+            // ここではLucideが自動で置換するのを待つためのiタグを出力します
+            return <i data-lucide={name} className={className}></i>;
+        };
+
+        // ナオさんの設定データ
+        const ICON_STYLES = {
+            royal: { label: "Royal Gorgeous", description: "高密度・重厚な装飾・光沢感", promptSuffix: "High-density heavy ornamentation, champagne gold luster..." },
+            avant_garde: { label: "Avant-garde Artist", description: "多彩な色彩・筆致の強調", promptSuffix: "Vibrant multi-color palette..." },
+            japanese: { label: "Modern Japanese", description: "和紙の質感・モノトーン", promptSuffix: "Pure Monotone. Washi paper texture..." },
+            minimal: { label: "Pure Minimal", description: "幾何学的・最小限の線", promptSuffix: "Geometric purity, minimal lines..." }
+        };
+
+        // ★★★ ここにAPIキーを貼り付けてください ★★★
+        const apiKey = "AIzaSyCR5TwkRpVETDn_McbGPSkmNmjtMFbeYy0"; 
+
+        const App = () => {
+            const [currentStep, setCurrentStep] = React.useState('title');
+            const [image, setImage] = React.useState(null);
+            const [loading, setLoading] = React.useState(false);
+            const [concept, setConcept] = React.useState("");
+            const [selectedStyle, setSelectedStyle] = React.useState('royal');
+            const canvasRef = React.useRef(null);
+
+            // アイコンの初期化
+            React.useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            });
+
+            const handleImageChange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    setImage(URL.createObjectURL(file));
+                }
+            };
+
+            return (
+                <div className="min-h-screen">
+                    {currentStep === 'title' ? (
+                        <div className="flex flex-col items-center justify-center min-h-screen p-6 text-center">
+                            <div className="mb-12">
+                                <i data-lucide="hexagon" className="w-20 h-20 text-[#D4AF37] animate-pulse-gold"></i>
+                            </div>
+                            <h1 className="text-5xl md:text-7xl font-light mb-4 tracking-[0.2em] text-[#D4AF37]">AESTHETICA</h1>
+                            <p className="text-xs opacity-50 mb-12 tracking-widest uppercase">High-End Design System</p>
+                            
+                            <button 
+                                onClick={() => setCurrentStep('app')}
+                                className="px-12 py-4 border border-[#D4AF37] text-[#D4AF37] hover:bg-[#D4AF37] hover:text-black transition-all"
+                            >
+                                START GENERATION
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="max-w-4xl mx-auto p-8">
+                            <h2 className="text-[#D4AF37] text-xl mb-8">Design Portal</h2>
+                            <textarea 
+                                className="w-full bg-zinc-900 border border-zinc-800 p-4 mb-8 h-32 outline-none focus:border-[#D4AF37]"
+                                placeholder="コンセプトを入力してください..."
+                                value={concept}
+                                onChange={(e) => setConcept(e.target.value)}
+                            />
+                            <div className="grid grid-cols-2 gap-4 mb-8">
+                                {Object.entries(ICON_STYLES).map(([key, style]) => (
+                                    <button 
+                                        key={key}
+                                        onClick={() => setSelectedStyle(key)}
+                                        className={`p-4 border ${selectedStyle === key ? 'border-[#D4AF37] bg-zinc-800' : 'border-zinc-800'}`}
+                                    >
+                                        <div className="text-xs text-[#D4AF37]">{style.label}</div>
+                                    </button>
+                                ))}
+                            </div>
+                            <input type="file" onChange={handleImageChange} className="mb-8 block w-full text-sm text-gray-500" />
+                            <button className="w-full py-4 bg-[#D4AF37] text-black font-bold">GENERATE</button>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
